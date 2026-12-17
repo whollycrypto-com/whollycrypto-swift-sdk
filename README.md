@@ -6,10 +6,7 @@ Use your own [Wholly Crypto](https://www.whollycrypto.com/) installation from Sw
 An async/await client for **Xcode, iOS 15+ and macOS 12+**, with Swift 5.9+ and no
 third-party dependencies. Includes merchant, Operator and invitation clients.
 
-**Source preview:** public API contract checks pass, but Swift compilation and
-Apple-platform tests have not run yet. There is no tagged stable release.
-Build and test in Xcode before using this preview; do not assume production readiness.
-
+**1.0.0-rc.1** targets the merchant 9.4.5 API. This release candidate is tested on Linux. Verify your integration in Xcode before using it with live funds. Apple platform and CryptoKit checks are pending.
 
 ## Marketplace · merchant 8.0.0+
 
@@ -24,7 +21,7 @@ preparing a payout does not authorize sending it.
 ## Install in Xcode
 
 Choose **File → Add Package Dependencies**, paste this repository URL and select
-**Branch**, using **main** while this source preview is being verified. Add the **WhollyCrypto**
+**Exact Version**, using **1.0.0-rc.1**. Add the **WhollyCrypto**
 product to your target:
 
 ```text
@@ -34,15 +31,14 @@ https://github.com/whollycrypto-com/whollycrypto-swift-sdk.git
 Or add it to a Swift package:
 
 ```swift
-.package(url: "https://github.com/whollycrypto-com/whollycrypto-swift-sdk.git", branch: "main")
+.package(url: "https://github.com/whollycrypto-com/whollycrypto-swift-sdk.git", exact: "1.0.0-rc.1")
 // In your target's dependencies:
 .product(name: "WhollyCrypto", package: "whollycrypto-swift-sdk")
 ```
 
-For a manual local install, download the main branch source archive and add its folder
-as a local Swift package in Xcode. Keep the whole package, not selected source files.
-No CocoaPods or registry account is needed. Once a stable version is verified and
-tagged, use its version requirement instead of tracking the main branch.
+For a manual local install, download the [release archive](https://github.com/whollycrypto-com/whollycrypto-swift-sdk/archive/refs/tags/v1.0.0-rc.1.zip) and add its folder
+as a local Swift package in Xcode. Keep the whole package together.
+No CocoaPods or registry account is needed.
 
 ## Choose the right app architecture
 
@@ -147,7 +143,7 @@ network request. Concurrent calls carry their own response metadata.
 
 ## What is included
 
-See [Treasury and address book](Examples/treasury.md) for a preview-only example and permissions in Wholly Crypto 9.4.4 and later.
+See [Treasury and address book](Examples/treasury.md) for a safe fee preview, one-request `send()` and the required spending limits in Wholly Crypto 9.4.5 and later.
 
 See [merchant workspace discovery and edits](Examples/workspace.md) for Wholly Crypto 9.4.3 and later. Read-only keys can list assigned projects and their stores without MCP. Workspace administration requires a separate grant.
 

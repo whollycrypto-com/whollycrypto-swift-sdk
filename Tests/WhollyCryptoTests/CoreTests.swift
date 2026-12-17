@@ -41,7 +41,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(try JSONValue.parse(parsed.encoded()), parsed)
         let first: JSONValue = ["b": 2, "a": "25.00"]
         let second: JSONValue = ["a": "25.00", "b": 2]
-        XCTAssertEqual(try first.encoded(), second.encoded())
+        XCTAssertEqual(try first.encoded(), try second.encoded())
     }
     func testRejectMalformedJSON() {
         for text in [#"{"x":1,"x":2}"#, "[1,]", "{\"x\":1,}", "01", "+1", "NaN", "true garbage", #""\uD800""#, "1e", "", String(repeating: "[", count: 66) + "0" + String(repeating: "]", count: 66)] {

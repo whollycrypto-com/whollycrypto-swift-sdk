@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-rc.1 - 2026-12-17
 
-- Add 18 merchant routes for Wholly Crypto 9.4.4. Preview fees, approve and track transfers, configure sweep rules and manage saved addresses with separate permissions.
-
+- Support 17 treasury and address book routes for Wholly Crypto 9.4.5. Use `send()` for a single authorized send, or preview without spending. Track transfers, configure sweeps and manage destinations with independent permissions.
+- Direct sends require an explicitly granted key with USD limits. No key receives this permission automatically.
 - Add 14 merchant workspace operations for Wholly Crypto 9.4.3, including discovery, reports, payment changes and delivery retries. Project, store and payment asset edits accept a conditional ETag.
 
 - Merchant 8.0.0 Marketplace client: 45 project-scoped routes, exact monetary
   validation, explicit persisted write keys, payout safety guide and signed-event examples.
-- Marketplace contract and prepared route tests added; Swift/Apple execution still pending.
+- Marketplace contract and prepared route tests added; Apple-platform validation is pending. This is a release candidate.
 
 - Initial Swift Package Manager source for Xcode, targeting iOS 15+ and macOS 12+ with Swift 5.9+.
 - Async merchant client, 55 separately authenticated Operator routes and token-only invitation onboarding.

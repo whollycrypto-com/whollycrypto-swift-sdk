@@ -27,16 +27,26 @@ public struct WhollyCryptoClient: Sendable, CustomStringConvertible, CustomDebug
         try await http.request("GET", project(projectID) + "/treasury/transfers", query: filters)
     }
 
-    public func prepareTransfer(projectID: UUID, payload: [String: JSONValue], idempotencyKey: String) async throws -> APIResponse {
-        try await http.request("POST", project(projectID) + "/treasury/transfers", body: .object(payload), idempotencyKey: idempotencyKey)
+    public func previewTransfer(projectID: UUID, payload: [String: JSONValue], idempotencyKey: String) async throws -> APIResponse {
+        guard payload["mode"] == nil || payload["mode"] == .string("preview"),
+              payload["transfer"]?["dry_run"] == nil || payload["transfer"]?["dry_run"] == .bool(true)
+        else { throw SDKError.validation("Conflicting transfer mode.") }
+        var body = payload
+        body["mode"] = .string("preview")
+        return try await http.request("POST", project(projectID) + "/treasury/transfers", body: .object(body), idempotencyKey: idempotencyKey)
+    }
+
+    public func send(projectID: UUID, payload: [String: JSONValue], idempotencyKey: String) async throws -> APIResponse {
+        guard payload["mode"] == nil || payload["mode"] == .string("direct"),
+              payload["transfer"]?["dry_run"] == nil || payload["transfer"]?["dry_run"] == .bool(false)
+        else { throw SDKError.validation("Conflicting transfer mode.") }
+        var body = payload
+        body["mode"] = .string("direct")
+        return try await http.request("POST", project(projectID) + "/treasury/transfers", body: .object(body), idempotencyKey: idempotencyKey)
     }
 
     public func getTransfer(projectID: UUID, transferID: UUID) async throws -> APIResponse {
         try await http.request("GET", project(projectID) + "/treasury/transfers/" + transferID.uuidString.lowercased())
-    }
-
-    public func approveTransfer(projectID: UUID, transferID: UUID, payload: [String: JSONValue], idempotencyKey: String) async throws -> APIResponse {
-        try await http.request("POST", project(projectID) + "/treasury/transfers/" + transferID.uuidString.lowercased() + "/approve", body: .object(payload), idempotencyKey: idempotencyKey)
     }
 
     public func cancelTransfer(projectID: UUID, transferID: UUID, idempotencyKey: String) async throws -> APIResponse {

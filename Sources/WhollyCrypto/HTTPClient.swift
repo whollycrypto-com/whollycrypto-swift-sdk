@@ -58,7 +58,7 @@ struct HTTPClient: Sendable {
         request.httpMethod = method
         request.httpShouldHandleCookies = false
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("WhollyCrypto-Swift/1.0.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("WhollyCrypto-Swift/1.0.0-rc.1", forHTTPHeaderField: "User-Agent")
         if authenticated {
             guard let token else { throw SDKError.validation("This operation requires an API token.") }
             request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")

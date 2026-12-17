@@ -4,9 +4,8 @@ This is an intentionally public API client, not the merchant server. Keep server
 implementation, private services, wallet data and credentials out of this repo.
 
 The package uses Swift 5.9 language features, iOS 15+ / macOS 12+, and no external
-dependencies. CryptoKit notification verification is Apple-only. The intended
-Linux check covers the Foundation networking core on Swift 5.9, not CryptoKit.
-The initial source preview has not been compiled or tested in Swift yet.
+dependencies. CryptoKit notification verification is Apple-only. The Linux
+release candidate was tested with Swift 6.0.3. Test CryptoKit on Apple hardware.
 
 For public API changes, update methods, examples and the synthetic fixtures in
 `Tests/WhollyCryptoTests/Fixtures` together. Fixtures are extracted from the public
@@ -20,8 +19,9 @@ swift build -c release
 ```
 
 Before a stable release, build and test the package on an iOS simulator, type-check
-the UIKit checkout example, and build a separate Swift Package consumer. GitHub
-Actions is not currently enabled for this source preview. Tests must never
+the UIKit checkout example, and build a separate Swift Package consumer. For a release candidate,
+run the Linux suite and test an isolated consumer, and explicitly flag any
+pending Apple checks in the release notes. Tests must never
 create real invoices, send payments or call live customer installations.
 
 All monetary request values are strings. JSONValue preserves number lexemes and
