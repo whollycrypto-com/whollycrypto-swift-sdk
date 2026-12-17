@@ -22,7 +22,7 @@ final class MerchantRoutesTests: XCTestCase {
 
     func testAllMerchantRoutes() async throws {
         let entries = try fixture("api-v1")["endpoints"]!.arrayValue!
-        XCTAssertEqual(entries.count, 32)
+        XCTAssertEqual(entries.count, 50)
         for entry in entries {
             let mock = MockTransport(response: try response(entry["response"]!))
             let client = WhollyCryptoClient(http: try testHTTP(mock))
@@ -53,6 +53,24 @@ final class MerchantRoutesTests: XCTestCase {
                 invoice.underpaymentTolerancePercent = body["underpayment_tolerance_percent"]?.stringValue
                 invoice.additionalFields["redirect_automatically"] = body["redirect_automatically"]
                 _ = try await client.createInvoice(projectID: fixtureID, storeID: fixtureID, invoice: invoice, idempotencyKey: "invoice-fixture-key")
+            case "list-transfers": _ = try await client.listTransfers(projectID: fixtureID)
+            case "prepare-transfer": _ = try await client.prepareTransfer(projectID: fixtureID, payload: body, idempotencyKey: "workspace-001")
+            case "get-transfer": _ = try await client.getTransfer(projectID: fixtureID, transferID: fixtureID)
+            case "approve-transfer": _ = try await client.approveTransfer(projectID: fixtureID, transferID: fixtureID, payload: body, idempotencyKey: "workspace-001")
+            case "cancel-transfer": _ = try await client.cancelTransfer(projectID: fixtureID, transferID: fixtureID, idempotencyKey: "workspace-001")
+            case "transfer-activity": _ = try await client.transferActivity(projectID: fixtureID)
+            case "get-activity-intent": _ = try await client.getActivityIntent(projectID: fixtureID, intentID: fixtureID)
+            case "list-sweeps": _ = try await client.listSweeps(projectID: fixtureID)
+            case "get-sweep": _ = try await client.getSweep(projectID: fixtureID, assetID: fixtureID)
+            case "save-sweep": _ = try await client.saveSweep(projectID: fixtureID, assetID: fixtureID, payload: body, ifMatch: "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"")
+            case "check-sweep-gas": _ = try await client.checkSweepGas(projectID: fixtureID, assetID: fixtureID, payload: body)
+            case "list-addresses": _ = try await client.listAddresses()
+            case "create-address": _ = try await client.createAddress(payload: body, idempotencyKey: "workspace-001")
+            case "get-address": _ = try await client.getAddress(entryID: fixtureID)
+            case "update-address": _ = try await client.updateAddress(entryID: fixtureID, payload: body, ifMatch: "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"")
+            case "delete-address": _ = try await client.deleteAddress(entryID: fixtureID, ifMatch: "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"")
+            case "address-balances": _ = try await client.addressBalances(entryID: fixtureID)
+            case "refresh-address": _ = try await client.refreshAddress(entryID: fixtureID)
             case "list-projects": _ = try await client.listProjects()
             case "list-stores": _ = try await client.listStores(projectID: fixtureID)
             case "get-capabilities": _ = try await client.getCapabilities()
@@ -78,6 +96,12 @@ final class MerchantRoutesTests: XCTestCase {
             XCTAssertEqual(requests.count, 1, id)
             let path = entry["path"]!.stringValue!.replacingOccurrences(of: #"\{[a-z_]+\}"#, with: fixtureID.uuidString.lowercased(), options: .regularExpression)
             XCTAssertEqual(requests[0].url?.path, path, id)
+            if ["save-sweep", "update-address", "delete-address"].contains(id) {
+                XCTAssertEqual(requests[0].value(forHTTPHeaderField: "If-Match"), "\"" + String(repeating: "a", count: 64) + "\"", id)
+            }
+            if ["prepare-transfer", "approve-transfer", "cancel-transfer", "create-address"].contains(id) {
+                XCTAssertEqual(requests[0].value(forHTTPHeaderField: "Idempotency-Key"), "workspace-001", id)
+            }
             XCTAssertEqual(requests[0].httpMethod, entry["method"]?.stringValue, id)
             if entry["body"] != .null { XCTAssertEqual(requests[0].httpBody, try entry["body"]!.encoded(), id) }
         }

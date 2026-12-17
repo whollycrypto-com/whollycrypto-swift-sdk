@@ -23,6 +23,78 @@ public struct WhollyCryptoClient: Sendable, CustomStringConvertible, CustomDebug
     public func getInvoice(projectID: UUID, invoiceID: UUID) async throws -> APIResponse {
         try await http.request("GET", project(projectID) + "/invoices/" + invoiceID.uuidString.lowercased())
     }
+    public func listTransfers(projectID: UUID, filters: [String: String] = [:]) async throws -> APIResponse {
+        try await http.request("GET", project(projectID) + "/treasury/transfers", query: filters)
+    }
+
+    public func prepareTransfer(projectID: UUID, payload: [String: JSONValue], idempotencyKey: String) async throws -> APIResponse {
+        try await http.request("POST", project(projectID) + "/treasury/transfers", body: .object(payload), idempotencyKey: idempotencyKey)
+    }
+
+    public func getTransfer(projectID: UUID, transferID: UUID) async throws -> APIResponse {
+        try await http.request("GET", project(projectID) + "/treasury/transfers/" + transferID.uuidString.lowercased())
+    }
+
+    public func approveTransfer(projectID: UUID, transferID: UUID, payload: [String: JSONValue], idempotencyKey: String) async throws -> APIResponse {
+        try await http.request("POST", project(projectID) + "/treasury/transfers/" + transferID.uuidString.lowercased() + "/approve", body: .object(payload), idempotencyKey: idempotencyKey)
+    }
+
+    public func cancelTransfer(projectID: UUID, transferID: UUID, idempotencyKey: String) async throws -> APIResponse {
+        try await http.request("POST", project(projectID) + "/treasury/transfers/" + transferID.uuidString.lowercased() + "/cancel", body: .object([:]), idempotencyKey: idempotencyKey)
+    }
+
+    public func transferActivity(projectID: UUID, filters: [String: String] = [:]) async throws -> APIResponse {
+        try await http.request("GET", project(projectID) + "/treasury/activity", query: filters)
+    }
+
+    public func getActivityIntent(projectID: UUID, intentID: UUID) async throws -> APIResponse {
+        try await http.request("GET", project(projectID) + "/treasury/activity/" + intentID.uuidString.lowercased())
+    }
+
+    public func listSweeps(projectID: UUID) async throws -> APIResponse {
+        try await http.request("GET", project(projectID) + "/treasury/sweeps")
+    }
+
+    public func getSweep(projectID: UUID, assetID: UUID) async throws -> APIResponse {
+        try await http.request("GET", project(projectID) + "/treasury/sweeps/" + assetID.uuidString.lowercased())
+    }
+
+    public func saveSweep(projectID: UUID, assetID: UUID, payload: [String: JSONValue], ifMatch: String) async throws -> APIResponse {
+        try await http.request("PUT", project(projectID) + "/treasury/sweeps/" + assetID.uuidString.lowercased(), body: .object(payload), ifMatch: ifMatch)
+    }
+
+    public func checkSweepGas(projectID: UUID, assetID: UUID, payload: [String: JSONValue]) async throws -> APIResponse {
+        try await http.request("POST", project(projectID) + "/treasury/sweeps/" + assetID.uuidString.lowercased() + "/gas-check", body: .object(payload))
+    }
+
+    public func listAddresses(filters: [String: String] = [:]) async throws -> APIResponse {
+        try await http.request("GET", "/v1/address-book", query: filters)
+    }
+
+    public func createAddress(payload: [String: JSONValue], idempotencyKey: String) async throws -> APIResponse {
+        try await http.request("POST", "/v1/address-book", body: .object(payload), idempotencyKey: idempotencyKey)
+    }
+
+    public func getAddress(entryID: UUID) async throws -> APIResponse {
+        try await http.request("GET", "/v1/address-book/" + entryID.uuidString.lowercased())
+    }
+
+    public func updateAddress(entryID: UUID, payload: [String: JSONValue], ifMatch: String) async throws -> APIResponse {
+        try await http.request("PUT", "/v1/address-book/" + entryID.uuidString.lowercased(), body: .object(payload), ifMatch: ifMatch)
+    }
+
+    public func deleteAddress(entryID: UUID, ifMatch: String) async throws -> APIResponse {
+        try await http.request("DELETE", "/v1/address-book/" + entryID.uuidString.lowercased(), ifMatch: ifMatch)
+    }
+
+    public func addressBalances(entryID: UUID, filters: [String: String] = [:]) async throws -> APIResponse {
+        try await http.request("GET", "/v1/address-book/" + entryID.uuidString.lowercased() + "/balances", query: filters)
+    }
+
+    public func refreshAddress(entryID: UUID) async throws -> APIResponse {
+        try await http.request("POST", "/v1/address-book/" + entryID.uuidString.lowercased() + "/refresh", body: .object([:]))
+    }
+
     public func listProjects(filters: [String: String] = [:]) async throws -> APIResponse {
         try await http.request("GET", "/v1/projects", query: filters)
     }

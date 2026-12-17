@@ -147,11 +147,13 @@ network request. Concurrent calls carry their own response metadata.
 
 ## What is included
 
+See [Treasury and address book](Examples/treasury.md) for a preview-only example and permissions in Wholly Crypto 9.4.4 and later.
+
 See [merchant workspace discovery and edits](Examples/workspace.md) for Wholly Crypto 9.4.3 and later. Read-only keys can list assigned projects and their stores without MCP. Workspace administration requires a separate grant.
 
 | Client | Public API coverage |
 | --- | --- |
-| `WhollyCryptoClient` | 32 routes: workspace, reports, deliveries, invoices/payments, asset policies, token candidates/custom tokens, store asset selection, wallets, reconciliation and health |
+| `WhollyCryptoClient` | 50 routes: treasury, address book, workspace, reports, deliveries, invoices/payments, asset policies, token candidates/custom tokens, store asset selection, wallets, reconciliation and health |
 | `OperatorClient` | 55 scoped routes: merchants/users/invitations, stores/projects, local credits/top-ups, credentials, reports and webhooks |
 | `OnboardingClient` | Check and accept an invitation using its token only |
 | `Webhooks` | Apple CryptoKit verification of raw IPN/invoice webhook signatures and version-2 notifications |
