@@ -1,11 +1,28 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import XCTest
 @testable import WhollyCrypto
 
 final class MerchantRoutesTests: XCTestCase {
-    func testAll18MerchantRoutes() async throws {
+    func testWorkspaceConditionalWrites() async throws {
+        let success = try response(.object(["data": .object([:])]))
+        let mock = MockTransport(responses: [success, success])
+        let client = WhollyCryptoClient(http: try testHTTP(mock))
+        let tag = "\"" + String(repeating: "b", count: 64) + "\""
+        _ = try await client.updateProject(projectID: fixtureID, settings: ["enabled": .bool(false)], ifMatch: tag)
+        _ = try await client.updateStorePaymentAssets(projectID: fixtureID, storeID: fixtureID, assets: [], ifMatch: tag)
+        let requests = await mock.requests
+        XCTAssertEqual(requests.map { $0.httpMethod }, ["PATCH", "PUT"])
+        for request in requests {
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+        }
+    }
+
+    func testAllMerchantRoutes() async throws {
         let entries = try fixture("api-v1")["endpoints"]!.arrayValue!
-        XCTAssertEqual(entries.count, 18)
+        XCTAssertEqual(entries.count, 32)
         for entry in entries {
             let mock = MockTransport(response: try response(entry["response"]!))
             let client = WhollyCryptoClient(http: try testHTTP(mock))
@@ -36,6 +53,20 @@ final class MerchantRoutesTests: XCTestCase {
                 invoice.underpaymentTolerancePercent = body["underpayment_tolerance_percent"]?.stringValue
                 invoice.additionalFields["redirect_automatically"] = body["redirect_automatically"]
                 _ = try await client.createInvoice(projectID: fixtureID, storeID: fixtureID, invoice: invoice, idempotencyKey: "invoice-fixture-key")
+            case "list-projects": _ = try await client.listProjects()
+            case "list-stores": _ = try await client.listStores(projectID: fixtureID)
+            case "get-capabilities": _ = try await client.getCapabilities()
+            case "get-project": _ = try await client.getProject(projectID: fixtureID)
+            case "create-project": _ = try await client.createProject(settings: body, idempotencyKey: "workspace-001")
+            case "update-project": _ = try await client.updateProject(projectID: fixtureID, settings: body)
+            case "get-store": _ = try await client.getStore(projectID: fixtureID, storeID: fixtureID)
+            case "create-store": _ = try await client.createStore(projectID: fixtureID, settings: body, idempotencyKey: "workspace-001")
+            case "update-store": _ = try await client.updateStore(projectID: fixtureID, storeID: fixtureID, settings: body)
+            case "reports-overview": _ = try await client.getOverview(projectID: fixtureID, filters: ["basis": "settled_at", "timezone": "UTC", "from": "2026-01-01T00:00:00Z", "to": "2026-01-02T00:00:00Z"])
+            case "list-project-payments": _ = try await client.listProjectPayments(projectID: fixtureID)
+            case "cancel-invoice": _ = try await client.cancelInvoice(projectID: fixtureID, invoiceID: fixtureID, idempotencyKey: "workspace-001")
+            case "list-deliveries": _ = try await client.listDeliveries(projectID: fixtureID, storeID: fixtureID)
+            case "resend-delivery": _ = try await client.resendDelivery(projectID: fixtureID, storeID: fixtureID, deliveryID: fixtureID, idempotencyKey: "workspace-001")
             case "list-invoices": _ = try await client.listInvoices(projectID: fixtureID)
             case "get-invoice": _ = try await client.getInvoice(projectID: fixtureID, invoiceID: fixtureID)
             case "list-invoice-payments": _ = try await client.listInvoicePayments(projectID: fixtureID, invoiceID: fixtureID)

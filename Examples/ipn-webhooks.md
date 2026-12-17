@@ -53,3 +53,5 @@ Operator event schema separately. Do not pass them to the invoice-only
 `parseNotification` helper. Swift on Linux needs an independently verified
 HMAC-SHA256 implementation such as Swift Crypto; this package deliberately has
 no external crypto dependency and does not export the helper there.
+
+On merchant 9.4.3 or later, [inspect failed deliveries and request a retry](workspace.md#sales-and-delivery-tracking). Retries reuse the original event ID.

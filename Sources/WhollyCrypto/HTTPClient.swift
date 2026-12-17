@@ -43,7 +43,7 @@ struct HTTPClient: Sendable {
         self.origin = url; self.token = token; self.configuration = configuration; self.transport = transport
     }
 
-    func request(_ method: String, _ path: String, query: [String: String] = [:], body: JSONValue? = nil, idempotencyKey: String? = nil, authenticated: Bool = true) async throws -> APIResponse {
+    func request(_ method: String, _ path: String, query: [String: String] = [:], body: JSONValue? = nil, idempotencyKey: String? = nil, authenticated: Bool = true, ifMatch: String? = nil) async throws -> APIResponse {
         try Task.checkCancellation()
         guard path.range(of: #"\A/[a-zA-Z0-9/_-]*\z"#, options: .regularExpression) != nil, !path.hasPrefix("//") else { throw SDKError.validation("Invalid API path.") }
         var components = URLComponents(url: origin, resolvingAgainstBaseURL: false)!
@@ -62,6 +62,12 @@ struct HTTPClient: Sendable {
         if authenticated {
             guard let token else { throw SDKError.validation("This operation requires an API token.") }
             request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        }
+        if let ifMatch {
+            guard ifMatch.range(of: #"\A"[a-f0-9]{64}"\z"#, options: .regularExpression) != nil else {
+                throw SDKError.validation("Use the quoted ETag from the latest settings response.")
+            }
+            request.setValue(ifMatch, forHTTPHeaderField: "If-Match")
         }
         if let idempotencyKey {
             guard (1...128).contains(idempotencyKey.utf8.count), idempotencyKey.utf8.allSatisfy({ (33...126).contains($0) }) else { throw SDKError.validation("Idempotency key must be 1–128 visible ASCII characters without spaces.") }

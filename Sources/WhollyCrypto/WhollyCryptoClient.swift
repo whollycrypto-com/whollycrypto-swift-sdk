@@ -23,6 +23,62 @@ public struct WhollyCryptoClient: Sendable, CustomStringConvertible, CustomDebug
     public func getInvoice(projectID: UUID, invoiceID: UUID) async throws -> APIResponse {
         try await http.request("GET", project(projectID) + "/invoices/" + invoiceID.uuidString.lowercased())
     }
+    public func listProjects(filters: [String: String] = [:]) async throws -> APIResponse {
+        try await http.request("GET", "/v1/projects", query: filters)
+    }
+
+    public func listStores(projectID: UUID, filters: [String: String] = [:]) async throws -> APIResponse {
+        try await http.request("GET", project(projectID) + "/stores", query: filters)
+    }
+
+    public func getCapabilities() async throws -> APIResponse {
+        try await http.request("GET", "/v1/capabilities")
+    }
+
+    public func getProject(projectID: UUID) async throws -> APIResponse {
+        try await http.request("GET", project(projectID))
+    }
+
+    public func createProject(settings: [String: JSONValue], idempotencyKey: String) async throws -> APIResponse {
+        try await http.request("POST", "/v1/projects", body: .object(settings), idempotencyKey: idempotencyKey)
+    }
+
+    public func updateProject(projectID: UUID, settings: [String: JSONValue], ifMatch: String? = nil) async throws -> APIResponse {
+        try await http.request("PATCH", project(projectID), body: .object(settings), ifMatch: ifMatch)
+    }
+
+    public func getStore(projectID: UUID, storeID: UUID) async throws -> APIResponse {
+        try await http.request("GET", store(projectID, storeID))
+    }
+
+    public func createStore(projectID: UUID, settings: [String: JSONValue], idempotencyKey: String) async throws -> APIResponse {
+        try await http.request("POST", project(projectID) + "/stores", body: .object(settings), idempotencyKey: idempotencyKey)
+    }
+
+    public func updateStore(projectID: UUID, storeID: UUID, settings: [String: JSONValue], ifMatch: String? = nil) async throws -> APIResponse {
+        try await http.request("PATCH", store(projectID, storeID), body: .object(settings), ifMatch: ifMatch)
+    }
+
+    public func getOverview(projectID: UUID, filters: [String: String]) async throws -> APIResponse {
+        try await http.request("GET", project(projectID) + "/reports/overview", query: filters)
+    }
+
+    public func listProjectPayments(projectID: UUID, filters: [String: String] = [:]) async throws -> APIResponse {
+        try await http.request("GET", project(projectID) + "/payments", query: filters)
+    }
+
+    public func cancelInvoice(projectID: UUID, invoiceID: UUID, idempotencyKey: String) async throws -> APIResponse {
+        try await http.request("POST", project(projectID) + "/invoices/" + invoiceID.uuidString.lowercased() + "/cancel", body: .object([:]), idempotencyKey: idempotencyKey)
+    }
+
+    public func listDeliveries(projectID: UUID, storeID: UUID, filters: [String: String] = [:]) async throws -> APIResponse {
+        try await http.request("GET", store(projectID, storeID) + "/deliveries", query: filters)
+    }
+
+    public func resendDelivery(projectID: UUID, storeID: UUID, deliveryID: UUID, idempotencyKey: String) async throws -> APIResponse {
+        try await http.request("POST", store(projectID, storeID) + "/deliveries/" + deliveryID.uuidString.lowercased() + "/resend", body: .object([:]), idempotencyKey: idempotencyKey)
+    }
+
     public func listInvoices(projectID: UUID, filters: [String: String] = [:]) async throws -> APIResponse {
         try await http.request("GET", project(projectID) + "/invoices", query: filters)
     }
@@ -56,11 +112,11 @@ public struct WhollyCryptoClient: Sendable, CustomStringConvertible, CustomDebug
         try await http.request("GET", store(projectID, storeID) + "/payment-assets")
     }
     /// Replaces ALL accepted on-chain assets. An empty array clears them; Lightning is separate.
-    public func updateStorePaymentAssets(projectID: UUID, storeID: UUID, assets: [[String: JSONValue]]) async throws -> APIResponse {
-        try await http.request("PUT", store(projectID, storeID) + "/payment-assets", body: ["assets": .array(assets.map(JSONValue.object))])
+    public func updateStorePaymentAssets(projectID: UUID, storeID: UUID, assets: [[String: JSONValue]], ifMatch: String? = nil) async throws -> APIResponse {
+        try await http.request("PUT", store(projectID, storeID) + "/payment-assets", body: ["assets": .array(assets.map(JSONValue.object))], ifMatch: ifMatch)
     }
-    public func updateStoreConfirmationPolicy(projectID: UUID, storeID: UUID, assetID: UUID, policy: [String: JSONValue]) async throws -> APIResponse {
-        try await http.request("PUT", store(projectID, storeID) + "/payment-assets/" + assetID.uuidString.lowercased() + "/confirmation-policy", body: .object(policy))
+    public func updateStoreConfirmationPolicy(projectID: UUID, storeID: UUID, assetID: UUID, policy: [String: JSONValue], ifMatch: String? = nil) async throws -> APIResponse {
+        try await http.request("PUT", store(projectID, storeID) + "/payment-assets/" + assetID.uuidString.lowercased() + "/confirmation-policy", body: .object(policy), ifMatch: ifMatch)
     }
     public func listProjectWallets(projectID: UUID) async throws -> APIResponse { try await http.request("GET", project(projectID) + "/wallets") }
     public func listReconciliation(projectID: UUID, filters: [String: String] = [:]) async throws -> APIResponse {
